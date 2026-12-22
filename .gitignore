@@ -1,0 +1,25 @@
+# Ignore specific files
+.env
+RAG.txt
+
+# Ignore all files with a specific extension
+*.log
+
+# Ignore entire folders (always include a trailing slash)
+.vscode/
+.venv/
+faiss_store/
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Local vector stores / private documents (uncomment data/ if it holds private files)
+data/vector_store/
+# data/
+
+# Exception: do NOT ignore this specific file even if it matches a rule above
+!important.log
