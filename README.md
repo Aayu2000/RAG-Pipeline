@@ -113,6 +113,26 @@ OLLAMA_BASE_URL=http://127.0.0.1:11434
    python app.py
    ```
 
+## Vectorless RAG Pipeline (PageIndex + Gemini)
+
+In addition to the local FAISS + Ollama pipeline, this repository includes a **Vectorless RAG** workflow powered by **PageIndex** and **Gemini** (via the OpenAI-compatible endpoint).
+
+### Sample Document & Evaluation Test Suite
+
+- **Sample PDF (repository root):** The 34-page **NovaStack AI Academy — Advanced Route of Learning AI (2025–2026 Cohort)** syllabus PDF used to test the vectorless RAG pipeline is located directly in the **root of this repository**.
+- **Evaluation Excel sheet (`Questions_To_Test_Current_Vectorless_RAG.xlsx`):** An Excel workbook is included in the repository to systematically test and log results for the vectorless RAG pipeline across 18 questions:
+  - **Single-Node Lookup** (Easy — tests tree navigation)
+  - **Exact Numeric / Table Facts** (Medium — tests structured reading)
+  - **Multi-Section / Cross-Reference Reasoning** (Hard — tests multi-hop reasoning across modules)
+  - **Out-of-Scope / Unanswerable Traps** (tests abstention and guardrails)
+
+### What Changed (PageIndex-Only Fix)
+
+- **Tree schema alignment (`_get_page_bounds` + `compress`):** Current PageIndex tree nodes store `start_index`, `end_index`, and `summary` instead of `page_index` and `text`, so the original `compress()` was sending blank summaries and `"?"` pages to Gemini.
+- **Fetching actual page text (`generate_answer`):** `get_tree()` returns structure and summaries without full text, so `generate_answer()` now calls `pi_client.get_page_content(doc_id, page_range)` directly (reading each item's `page` and `text` keys) with `seen_pages` deduplication to avoid sending overlapping pages twice.
+- **Safe ID matching (`find_nodes_by_ids`):** Converts `target_ids` to a string set for reliable matching regardless of `int`/`str` formatting.
+- **Updated signature (`vectorless_rag`):** Accepts `doc_id` (to pass into `get_page_content`) and an optional `model` parameter so PyMuPDF is not needed anywhere in the pipeline.
+
 ## Acknowledgments & License
 
 - Core modular architecture (`src/` and FAISS workflow) is adapted from [`krishnaik06/RAG-Tutorials`](https://github.com/krishnaik06/RAG-Tutorials), which is licensed under **GPL-3.0**.
